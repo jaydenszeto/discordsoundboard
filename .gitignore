@@ -1,0 +1,5 @@
+vencord-src/
+data/
+__pycache__/
+*.pyc
+.claude/

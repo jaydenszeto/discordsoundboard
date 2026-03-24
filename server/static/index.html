@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Soundboard Manager</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #1e1f22;
+      color: #dbdee1;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 40px 24px;
+    }
+
+    h1 {
+      font-size: 24px;
+      font-weight: 700;
+      color: #f2f3f5;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: #949ba4;
+      font-size: 14px;
+      margin-bottom: 32px;
+    }
+
+    /* Upload area */
+    .upload-area {
+      border: 2px dashed #3f4147;
+      border-radius: 12px;
+      padding: 40px;
+      text-align: center;
+      margin-bottom: 32px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .upload-area:hover, .upload-area.dragover {
+      border-color: #5865f2;
+      background: rgba(88, 101, 242, 0.05);
+    }
+
+    .upload-area h3 {
+      font-size: 16px;
+      color: #f2f3f5;
+      margin-bottom: 4px;
+    }
+
+    .upload-area p {
+      color: #949ba4;
+      font-size: 13px;
+    }
+
+    .upload-icon {
+      font-size: 36px;
+      margin-bottom: 12px;
+    }
+
+    input[type="file"] { display: none; }
+
+    /* Upload form (shown after file selected) */
+    .upload-form {
+      display: none;
+      background: #2b2d31;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 32px;
+      gap: 12px;
+    }
+
+    .upload-form.active {
+      display: flex;
+      align-items: flex-end;
+    }
+
+    .upload-form .field {
+      flex: 1;
+    }
+
+    .upload-form label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #b5bac1;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .upload-form input[type="text"] {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: none;
+      background: #1e1f22;
+      color: #f2f3f5;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .upload-form input[type="text"]:focus {
+      box-shadow: 0 0 0 2px #5865f2;
+    }
+
+    .emoji-field {
+      width: 60px !important;
+      flex: none !important;
+    }
+
+    .emoji-field input {
+      text-align: center;
+      font-size: 20px !important;
+    }
+
+    .file-info {
+      font-size: 12px;
+      color: #949ba4;
+      margin-top: 4px;
+    }
+
+    button {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-primary {
+      background: #5865f2;
+      color: #fff;
+    }
+
+    .btn-primary:hover { background: #4752c4; }
+
+    .btn-danger {
+      background: transparent;
+      color: #f23f43;
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+
+    .btn-danger:hover { background: rgba(242, 63, 67, 0.1); }
+
+    .btn-ghost {
+      background: transparent;
+      color: #949ba4;
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+
+    .btn-ghost:hover { background: rgba(255,255,255,0.05); }
+
+    .btn-play {
+      background: transparent;
+      color: #23a559;
+      padding: 6px 10px;
+      font-size: 16px;
+    }
+
+    .btn-play:hover { background: rgba(35, 165, 89, 0.1); }
+
+    /* Settings */
+    .settings {
+      background: #2b2d31;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 32px;
+      display: flex;
+      gap: 20px;
+      align-items: flex-end;
+    }
+
+    .settings .field { flex: 1; }
+
+    .settings select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: none;
+      background: #1e1f22;
+      color: #f2f3f5;
+      font-size: 14px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .settings label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #b5bac1;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .volume-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .volume-group input[type="range"] {
+      flex: 1;
+      accent-color: #5865f2;
+      height: 6px;
+    }
+
+    .volume-val {
+      font-size: 13px;
+      color: #949ba4;
+      min-width: 32px;
+      text-align: right;
+    }
+
+    /* Sound list */
+    .section-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #949ba4;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+      letter-spacing: 0.02em;
+    }
+
+    .sounds-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 8px;
+    }
+
+    .sound-card {
+      background: #2b2d31;
+      border-radius: 8px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: background 0.15s;
+    }
+
+    .sound-card:hover {
+      background: #32353b;
+    }
+
+    .sound-emoji {
+      font-size: 22px;
+      width: 32px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .sound-name {
+      flex: 1;
+      font-size: 14px;
+      color: #f2f3f5;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .sound-actions {
+      display: flex;
+      gap: 2px;
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+
+    .sound-card:hover .sound-actions {
+      opacity: 1;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #949ba4;
+    }
+
+    .empty-state .icon { font-size: 48px; margin-bottom: 12px; }
+    .empty-state h3 { color: #f2f3f5; margin-bottom: 4px; }
+
+    .status-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #2b2d31;
+      border-top: 1px solid #3f4147;
+      padding: 8px 24px;
+      font-size: 12px;
+      color: #949ba4;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #23a559;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎵 Soundboard Manager</h1>
+    <p class="subtitle">Upload and manage your custom sounds. They'll appear in Discord via the Vencord plugin.</p>
+
+    <!-- Settings -->
+    <div class="settings">
+      <div class="field">
+        <label>Output Device</label>
+        <select id="deviceSelect"></select>
+      </div>
+      <div class="field">
+        <label>Volume</label>
+        <div class="volume-group">
+          <input type="range" id="volumeSlider" min="0" max="100" value="80">
+          <span class="volume-val" id="volumeVal">80%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Upload -->
+    <div class="upload-area" id="uploadArea">
+      <div class="upload-icon">📂</div>
+      <h3>Drop audio files here or click to upload</h3>
+      <p>Supports MP3, WAV, OGG, FLAC, M4A</p>
+    </div>
+    <input type="file" id="fileInput" accept="audio/*" multiple>
+
+    <div class="upload-form" id="uploadForm">
+      <div class="emoji-field field">
+        <label>Emoji</label>
+        <input type="text" id="emojiInput" value="🔊" maxlength="2">
+      </div>
+      <div class="field">
+        <label>Sound Name</label>
+        <input type="text" id="nameInput" placeholder="My cool sound">
+        <div class="file-info" id="fileInfo"></div>
+      </div>
+      <button class="btn-primary" id="uploadBtn">Upload</button>
+      <button class="btn-ghost" id="cancelBtn">Cancel</button>
+    </div>
+
+    <!-- Sounds -->
+    <div class="section-title">Your Sounds</div>
+    <div id="soundsList"></div>
+  </div>
+
+  <div class="status-bar">
+    <div class="status-dot"></div>
+    <span>Server running on port 18732</span>
+  </div>
+
+  <script>
+    const API = '';
+
+    let pendingFile = null;
+
+    // ── Devices & Config ──────────────────────────────────────
+    async function loadDevices() {
+      const [devices, config] = await Promise.all([
+        fetch(`${API}/api/devices`).then(r => r.json()),
+        fetch(`${API}/api/config`).then(r => r.json()),
+      ]);
+
+      const sel = document.getElementById('deviceSelect');
+      sel.innerHTML = '<option value="">System Default</option>';
+      devices.forEach(d => {
+        const opt = document.createElement('option');
+        opt.value = d.id;
+        opt.textContent = d.name;
+        if (config.device === d.id) opt.selected = true;
+        sel.appendChild(opt);
+      });
+
+      document.getElementById('volumeSlider').value = config.volume || 80;
+      document.getElementById('volumeVal').textContent = (config.volume || 80) + '%';
+    }
+
+    document.getElementById('deviceSelect').addEventListener('change', async e => {
+      const val = e.target.value;
+      await fetch(`${API}/api/config`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ device: val ? parseInt(val) : null }),
+      });
+    });
+
+    document.getElementById('volumeSlider').addEventListener('input', e => {
+      document.getElementById('volumeVal').textContent = e.target.value + '%';
+    });
+
+    document.getElementById('volumeSlider').addEventListener('change', async e => {
+      await fetch(`${API}/api/config`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ volume: parseInt(e.target.value) }),
+      });
+    });
+
+    // ── Upload ────────────────────────────────────────────────
+    const uploadArea = document.getElementById('uploadArea');
+    const fileInput = document.getElementById('fileInput');
+    const uploadForm = document.getElementById('uploadForm');
+
+    uploadArea.addEventListener('click', () => fileInput.click());
+
+    uploadArea.addEventListener('dragover', e => {
+      e.preventDefault();
+      uploadArea.classList.add('dragover');
+    });
+
+    uploadArea.addEventListener('dragleave', () => {
+      uploadArea.classList.remove('dragover');
+    });
+
+    uploadArea.addEventListener('drop', e => {
+      e.preventDefault();
+      uploadArea.classList.remove('dragover');
+      if (e.dataTransfer.files.length) showUploadForm(e.dataTransfer.files[0]);
+    });
+
+    fileInput.addEventListener('change', e => {
+      if (e.target.files.length) showUploadForm(e.target.files[0]);
+    });
+
+    function showUploadForm(file) {
+      pendingFile = file;
+      const name = file.name.replace(/\.[^.]+$/, '');
+      document.getElementById('nameInput').value = name;
+      document.getElementById('fileInfo').textContent = `${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+      uploadForm.classList.add('active');
+      uploadArea.style.display = 'none';
+    }
+
+    document.getElementById('cancelBtn').addEventListener('click', () => {
+      uploadForm.classList.remove('active');
+      uploadArea.style.display = '';
+      pendingFile = null;
+      fileInput.value = '';
+    });
+
+    document.getElementById('uploadBtn').addEventListener('click', async () => {
+      if (!pendingFile) return;
+
+      const fd = new FormData();
+      fd.append('file', pendingFile);
+      fd.append('name', document.getElementById('nameInput').value);
+      fd.append('emoji', document.getElementById('emojiInput').value);
+
+      const btn = document.getElementById('uploadBtn');
+      btn.textContent = 'Uploading...';
+      btn.disabled = true;
+
+      await fetch(`${API}/api/sounds`, { method: 'POST', body: fd });
+
+      btn.textContent = 'Upload';
+      btn.disabled = false;
+      uploadForm.classList.remove('active');
+      uploadArea.style.display = '';
+      pendingFile = null;
+      fileInput.value = '';
+      loadSounds();
+    });
+
+    // ── Sounds ────────────────────────────────────────────────
+    async function loadSounds() {
+      const sounds = await fetch(`${API}/api/sounds`).then(r => r.json());
+      const container = document.getElementById('soundsList');
+
+      if (sounds.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="icon">🔇</div>
+            <h3>No sounds yet</h3>
+            <p>Upload some audio files to get started</p>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = '<div class="sounds-grid">' + sounds.map(s => `
+        <div class="sound-card" data-id="${s.id}">
+          <span class="sound-emoji">${s.emoji}</span>
+          <span class="sound-name">${escapeHtml(s.name)}</span>
+          <div class="sound-actions">
+            <button class="btn-play" onclick="playSound('${s.id}')" title="Play">▶</button>
+            <button class="btn-danger" onclick="deleteSound('${s.id}')" title="Delete">✕</button>
+          </div>
+        </div>
+      `).join('') + '</div>';
+    }
+
+    async function playSound(id) {
+      await fetch(`${API}/api/play/${id}`, { method: 'POST' });
+    }
+
+    async function deleteSound(id) {
+      if (!confirm('Delete this sound?')) return;
+      await fetch(`${API}/api/sounds/${id}`, { method: 'DELETE' });
+      loadSounds();
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    // ── Init ──────────────────────────────────────────────────
+    loadDevices();
+    loadSounds();
+  </script>
+</body>
+</html>
